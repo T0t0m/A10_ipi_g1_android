@@ -1,5 +1,8 @@
 package fr.amonteiro.a10_ipi_g1_android.domain
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class Weather(
     var id: Int, //id d'un point météo
     var name: String,

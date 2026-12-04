@@ -95,7 +95,8 @@ fun SearchScreenNoDataPreview() {
 @Composable
 fun SearchScreen(
     modifier: Modifier = Modifier,
-    mainViewModel: MainViewModel = viewModel()
+    mainViewModel: MainViewModel = viewModel(),
+    onItemClick: (Weather) -> Unit = {}
 ) {
     val list = mainViewModel.dataList.collectAsStateWithLifecycle().value
     val runInProgress = mainViewModel.runInProgress.collectAsStateWithLifecycle().value
@@ -110,7 +111,8 @@ fun SearchScreen(
         list = list,
         runInProgress = runInProgress,
         errorMessage = errorMessage,
-        onBtLoadClick = { mainViewModel.loadWeathers(it)}
+        onBtLoadClick = { mainViewModel.loadWeathers(it) },
+        onItemClick = onItemClick
     )
 }
 
@@ -118,9 +120,10 @@ fun SearchScreen(
 fun SearchScreenContent(
     modifier: Modifier = Modifier,
     list: List<Weather>,
-    runInProgress : Boolean = false,
-    errorMessage : String = "",
-    onBtLoadClick: (String) -> Unit = {}
+    runInProgress: Boolean = false,
+    errorMessage: String = "",
+    onBtLoadClick: (String) -> Unit = {},
+    onItemClick: (Weather) -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -138,11 +141,13 @@ fun SearchScreenContent(
                 text = errorMessage ?: "",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onError,
-                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.error)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.error)
             )
         }
 
-        AnimatedVisibility (runInProgress) {
+        AnimatedVisibility(runInProgress) {
             CircularProgressIndicator()
         }
 
@@ -152,7 +157,11 @@ fun SearchScreenContent(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(filterList.size) {
-                PictureRowItem(data = filterList[it])
+                PictureRowItem(
+                    data = filterList[it],
+                    onItemClick = onItemClick
+
+                )
             }
         }
 
@@ -226,7 +235,11 @@ fun SearchBar(
 
 
 @Composable //Composable affichant 1 élément
-fun PictureRowItem(modifier: Modifier = Modifier, data: Weather) {
+fun PictureRowItem(
+    modifier: Modifier = Modifier,
+    data: Weather,
+    onItemClick: (Weather) -> Unit = {}
+) {
 
     var expended by remember { mutableStateOf(false) }
 
@@ -255,6 +268,9 @@ fun PictureRowItem(modifier: Modifier = Modifier, data: Weather) {
             modifier = Modifier
                 .heightIn(max = 100.dp)
                 .widthIn(max = 100.dp)
+                .clickable {
+                    onItemClick(data)
+                }
         )
 
         Column(
